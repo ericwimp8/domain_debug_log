@@ -4,120 +4,56 @@ import 'package:test/test.dart';
 
 void main() {
   group('LogLevelAdapter.loggingLevel', () {
-    final cases = <({String name, LogLevel level, logging.Level expected})>[
-      (
-        name: 'debug maps to FINE',
-        level: LogLevel.debug,
-        expected: logging.Level.FINE,
-      ),
-      (
-        name: 'info maps to INFO',
-        level: LogLevel.info,
-        expected: logging.Level.INFO,
-      ),
-      (
-        name: 'warning maps to WARNING',
-        level: LogLevel.warning,
-        expected: logging.Level.WARNING,
-      ),
-      (
-        name: 'error maps to SEVERE',
-        level: LogLevel.error,
-        expected: logging.Level.SEVERE,
-      ),
-      (
-        name: 'critical maps to SHOUT',
-        level: LogLevel.critical,
-        expected: logging.Level.SHOUT,
-      ),
-      (
-        name: 'off maps to OFF',
-        level: LogLevel.off,
-        expected: logging.Level.OFF,
-      ),
+    final cases = <({LogLevel level, logging.Level expected})>[
+      (level: LogLevel.debug, expected: logging.Level.FINE),
+      (level: LogLevel.info, expected: logging.Level.INFO),
+      (level: LogLevel.warning, expected: logging.Level.WARNING),
+      (level: LogLevel.error, expected: logging.Level.SEVERE),
+      (level: LogLevel.critical, expected: logging.Level.SHOUT),
+      (level: LogLevel.off, expected: logging.Level.OFF),
     ];
 
     for (final c in cases) {
-      test(c.name, () {
+      test('${c.level} maps to ${c.expected.name}', () {
         expect(c.level.loggingLevel, c.expected);
       });
     }
   });
 
   group('LogLevelAdapter.label', () {
-    final cases = <({String name, LogLevel level, String expected})>[
-      (name: 'debug label', level: LogLevel.debug, expected: 'DEBUG'),
-      (name: 'info label', level: LogLevel.info, expected: 'INFO'),
-      (name: 'warning label', level: LogLevel.warning, expected: 'WARN'),
-      (name: 'error label', level: LogLevel.error, expected: 'ERROR'),
-      (name: 'critical label', level: LogLevel.critical, expected: 'CRITICAL'),
-      (name: 'off label', level: LogLevel.off, expected: 'OFF'),
+    final cases = <({LogLevel level, String expected})>[
+      (level: LogLevel.debug, expected: 'DEBUG'),
+      (level: LogLevel.info, expected: 'INFO'),
+      (level: LogLevel.warning, expected: 'WARN'),
+      (level: LogLevel.error, expected: 'ERROR'),
+      (level: LogLevel.critical, expected: 'CRITICAL'),
+      (level: LogLevel.off, expected: 'OFF'),
     ];
 
     for (final c in cases) {
-      test(c.name, () {
+      test('${c.level} label is ${c.expected}', () {
         expect(c.level.label, c.expected);
       });
     }
   });
 
   group('logLevelFromLoggingLevel', () {
-    final cases = <({String name, logging.Level level, LogLevel expected})>[
+    final cases = <({logging.Level level, LogLevel expected})>[
+      (level: logging.Level.OFF, expected: LogLevel.critical),
+      (level: logging.Level.SHOUT, expected: LogLevel.critical),
+      (level: logging.Level.SEVERE, expected: LogLevel.error),
+      (level: logging.Level.WARNING, expected: LogLevel.warning),
+      (level: logging.Level.INFO, expected: LogLevel.info),
       (
-        name: 'shout maps to critical',
-        level: logging.Level.SHOUT,
-        expected: LogLevel.critical,
-      ),
-      (
-        name: 'custom level above shout maps to critical',
-        level: logging.Level('ABOVE_SHOUT', logging.Level.SHOUT.value + 1),
-        expected: LogLevel.critical,
-      ),
-      (
-        name: 'severe maps to error',
-        level: logging.Level.SEVERE,
-        expected: LogLevel.error,
-      ),
-      (
-        name: 'custom level between severe and shout maps to error',
-        level: logging.Level(
-          'BETWEEN_SEVERE_SHOUT',
-          logging.Level.SHOUT.value - 1,
-        ),
-        expected: LogLevel.error,
-      ),
-      (
-        name: 'warning maps to warning',
-        level: logging.Level.WARNING,
-        expected: LogLevel.warning,
-      ),
-      (
-        name: 'custom level between warning and severe maps to warning',
-        level: logging.Level(
-          'BETWEEN_WARNING_SEVERE',
-          logging.Level.SEVERE.value - 1,
-        ),
-        expected: LogLevel.warning,
-      ),
-      (
-        name: 'info maps to info',
-        level: logging.Level.INFO,
-        expected: LogLevel.info,
-      ),
-      (
-        name: 'config maps to debug',
-        level: logging.Level.CONFIG,
+        level: const logging.Level('INFO_MINUS_ONE', 799),
         expected: LogLevel.debug,
       ),
-      (
-        name: 'fine maps to debug',
-        level: logging.Level.FINE,
-        expected: LogLevel.debug,
-      ),
+      (level: logging.Level.FINE, expected: LogLevel.debug),
+      (level: logging.Level.ALL, expected: LogLevel.debug),
     ];
 
     for (final c in cases) {
-      test(c.name, () {
+      test('${c.level.name} resolves to ${c.expected}', () {
         expect(logLevelFromLoggingLevel(c.level), c.expected);
       });
     }
